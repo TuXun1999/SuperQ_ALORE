@@ -352,22 +352,22 @@ class MixedPDArmMultiLegJointPositionActionTele(JointAction):
             # ReLIC.  The five LocomotionPolicyCfg terms are preserved; the
             # velocity and 22-D command below are inserted by this action term.
             obs = policy_env_obs[0].detach().cpu()
-            print(
-                "\n=== ReLIC policy_env_obs[0] (84-D) ===\n"
-                f"base_lin_vel       [ 0: 3] (3): {obs[0:3].tolist()}\n"
-                f"base_ang_vel       [ 3: 6] (3): {obs[3:6].tolist()}\n"
-                f"projected_gravity  [ 6: 9] (3): {obs[6:9].tolist()}\n"
-                "-- injected ReLIC command --\n"
-                f"base_velocity      [ 9:12] (3): {obs[9:12].tolist()}\n"
-                f"arm_joint_target   [12:19] (7): {obs[12:19].tolist()}\n"
-                f"leg_joint_command  [19:31] (12): {obs[19:31].tolist()}\n"
-                f"base_pose          [31:34] (3): {obs[31:34].tolist()}\n"
-                "-- remaining LocomotionPolicyCfg terms --\n"
-                f"joint_pos_rel      [34:53] (19): {obs[34:53].tolist()}\n"
-                f"joint_vel_rel      [53:72] (19): {obs[53:72].tolist()}\n"
-                f"actions            [72:84] (12): {obs[72:84].tolist()}\n"
-                "========================================"
-            )
+            # print(
+            #     "\n=== ReLIC policy_env_obs[0] (84-D) ===\n"
+            #     f"base_lin_vel       [ 0: 3] (3): {obs[0:3].tolist()}\n"
+            #     f"base_ang_vel       [ 3: 6] (3): {obs[3:6].tolist()}\n"
+            #     f"projected_gravity  [ 6: 9] (3): {obs[6:9].tolist()}\n"
+            #     "-- injected ReLIC command --\n"
+            #     f"base_velocity      [ 9:12] (3): {obs[9:12].tolist()}\n"
+            #     f"arm_joint_target   [12:19] (7): {obs[12:19].tolist()}\n"
+            #     f"leg_joint_command  [19:31] (12): {obs[19:31].tolist()}\n"
+            #     f"base_pose          [31:34] (3): {obs[31:34].tolist()}\n"
+            #     "-- remaining LocomotionPolicyCfg terms --\n"
+            #     f"joint_pos_rel      [34:53] (19): {obs[34:53].tolist()}\n"
+            #     f"joint_vel_rel      [53:72] (19): {obs[53:72].tolist()}\n"
+            #     f"actions            [72:84] (12): {obs[72:84].tolist()}\n"
+            #     "========================================"
+            # )
 
             leg_actions = self._locomotion_policy(policy_env_obs)
             # print("=== Test leg actions ===")
@@ -409,6 +409,7 @@ class MixedPDArmMultiLegJointPositionActionTele(JointAction):
         arm_actions = torch.zeros_like(arm_actions_delta, device=arm_actions_delta.device) # dim: 7, which is the target joint position for the arm joints
 
         # assign per-env active arm joint reference
+        # Use the same initial arm reference as the teleoperation reset and GUI.
         default_arm_ref = [OBJECT_TELEOPERATION_INFO[1][key] for key in ARM_JOINT_NAMES_IN_ORDER]
         arm_reference = torch.tensor(default_arm_ref, device=actions.device).unsqueeze(0).expand(self.num_envs, -1)
         
@@ -423,6 +424,7 @@ class MixedPDArmMultiLegJointPositionActionTele(JointAction):
 
         # Latch high-level command for low-level controller.
         arm_joints = arm_actions
+        # Preserve ReLIC's input slots; the low-level policy controls leg targets.
         leg_joints = torch.zeros(arm_joints.shape[0], 12, device=arm_joints.device)
         roll_target = torch.zeros(arm_joints.shape[0], 1, device=arm_joints.device)
         arm_leg_joint_base_pose_command = torch.cat(

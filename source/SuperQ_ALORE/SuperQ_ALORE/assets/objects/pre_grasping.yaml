@@ -18,24 +18,6 @@ objects:
   #         robot_orientation: [0.707, 0.0, 0.0, 0.707]
   #         joint_configuration: [0.00, -0.85, 1.3, 0.00, 1.02, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
   
-  # chair_lab_real:
-  #     asset_path: "source/SuperQ_ALORE/SuperQ_ALORE/assets/objects/chair-lab.usdc"
-  #     # Weight: 11-12 kg, friction: 0.02-0.05
-  #     poses:
-  #       back:
-  #       # (-1, 0.0, 0.515)
-  #         robot_position: [1.0, 0.0, 0.515]
-  #         robot_orientation: [0.0, 0.0, 0.0, 1.0]
-  #         joint_configuration: [0.00, -1.64, 1.87, 0.0, 1.04, 0.0, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
-  #       handle_right:
-  #         robot_position: [0.0, 1.15, 0.515]
-  #         robot_orientation: [0.707, 0.0, 0.0, -0.707]
-  #         joint_configuration: [0.10, -0.88, 1.36, 0.00, 1.1, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
-  #       handle_left:
-  #         robot_position: [0.0, -1.15, 0.515]
-  #         robot_orientation: [0.707, 0.0, 0.0, 0.707]
-  #         joint_configuration: [0.00, -0.85, 1.3, 0.00, 1.02, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
-  
   # chair_1:
   #   asset_path: "source/SuperQ_ALORE/SuperQ_ALORE/assets/objects/chair-1.usda"
   #   # Weight: 5-8 kg
@@ -71,23 +53,6 @@ objects:
   #       robot_orientation: [0.707, 0.0, 0.0, 0.707]
   #       joint_configuration: [0.00, -1.3, 1.87, 0.00, 0.96, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x 
   
-  chair_articulated:
-      asset_path: "source/SuperQ_ALORE/SuperQ_ALORE/assets/objects/articulated-chair/qivi.usdc"
-      # Weight: 11-12 kg
-      poses:
-        back:
-        # (-1, 0.0, 0.515)
-          robot_position: [-1.0, 0.0, 0.515]
-          robot_orientation: [1.0, 0.0, 0.0, 0.0]
-          joint_configuration: [0.00, -1.64, 1.87, 0.0, 1.04, 0.0, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
-        # handle_right:
-        #   robot_position: [-0.05, 1.15, 0.515]
-        #   robot_orientation: [0.707, 0.0, 0.0, -0.707]
-        #   joint_configuration: [0.10, -0.88, 1.36, 0.00, 1.1, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
-        # handle_left:
-        #   robot_position: [0.05, -1.15, 0.515]
-        #   robot_orientation: [0.707, 0.0, 0.0, 0.707]
-        #   joint_configuration: [0.00, -0.85, 1.3, 0.00, 1.02, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
 
   # cart_1:
   #   asset_path: "source/SuperQ_ALORE/SuperQ_ALORE/assets/objects/cart-1-fixed.usdc"
@@ -97,14 +62,14 @@ objects:
   #       robot_position: [-0.8, 0.0, 0.515]
   #       robot_orientation: [1.0, 0.0, 0.0, 0.0]
   #       joint_configuration: [0.00, -1.3, 1.55, 0.0, 1.2, 0.0, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
-      # bucket_right:
-      #   robot_position: [0.4, -1.0, 0.515]
-      #   robot_orientation: [0.707, 0.0, 0.0, 0.707]
-      #   joint_configuration: [0.00, -1.00, 1.53, 0.00, 1.00, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
-      # bucket_left:
-      #   robot_position: [0.4, 1.0, 0.515]
-      #   robot_orientation: [0.707, 0.0, 0.0, -0.707]
-      #   joint_configuration: [0.00, -1.00, 1.53, 0.00, 1.00, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x 
+  #     bucket_right:
+  #       robot_position: [0.4, -1.0, 0.515]
+  #       robot_orientation: [0.707, 0.0, 0.0, 0.707]
+  #       joint_configuration: [0.00, -1.00, 1.53, 0.00, 1.00, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
+  #     bucket_left:
+  #       robot_position: [0.4, 1.0, 0.515]
+  #       robot_orientation: [0.707, 0.0, 0.0, -0.707]
+  #       joint_configuration: [0.00, -1.00, 1.53, 0.00, 1.00, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x 
   
   # cart_2:
   #   asset_path: "source/SuperQ_ALORE/SuperQ_ALORE/assets/objects/cart-2-blend.usdc"
@@ -210,7 +175,6 @@ objects:
   #       robot_orientation: [0.707, 0.0, -0.0, -0.707]
   #       joint_configuration: [0.00, -0.47, 1.78, 0.00, 0.49, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
   
-  # TODO: Use a new bucket. 
   # bucket_2:
   #   asset_path: "source/SuperQ_ALORE/SuperQ_ALORE/assets/objects/bucket-2.usdc"
   #   # Weight: 3 - 5 kg or 1.5 - 2.1 kg, com: 0.05
@@ -237,3 +201,59 @@ objects:
   #       robot_position: [-1.05, 0.0, 0.515]
   #       robot_orientation: [1.0, 0.0, -0.0, 0.0]
   #       joint_configuration: [0.00, -1.2, 1.71, 0.00, 1.13, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
+
+
+
+
+  # The remaining are the objects used in real-world experiments
+
+  # Two articulated objects used in real-world experiments
+  # chair_articulated:
+  #     asset_path: "source/SuperQ_ALORE/SuperQ_ALORE/assets/objects/articulated-object/qivi.usdc"
+  #     tracked_body_name: "frame"  # Rigid-body link carrying the upper assembly.
+  #     poses:
+  #       back:
+  #         robot_position: [-1.0, 0.0, 0.515]
+  #         robot_orientation: [1.0, 0.0, 0.0, 0.0]
+  #         joint_configuration: [0.00, -1.6, 1.87, 0.0, 1.04, 0.0, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
+  #       handle_left:
+  #         robot_position: [0.0, 1.18, 0.515]
+  #         robot_orientation: [0.707, 0.0, 0.0, -0.707]
+  #         joint_configuration: [0.00, -0.85, 1.3, 0.00, 1.02, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
+  #       handle_right:
+  #         robot_position: [0.0, -1.18, 0.515]
+  #         robot_orientation: [0.707, 0.0, 0.0, 0.707]
+  #         joint_configuration: [0.10, -0.88, 1.36, 0.00, 1.1, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
+        
+  # chair_articulated-2:
+  #     asset_path: "source/SuperQ_ALORE/SuperQ_ALORE/assets/objects/articulated-object/movi_nester.usda"
+  #     tracked_body_name: "chassis"  # Seat/back/armrests share this rigid-body link.
+  #     poses:
+  #       back:
+  #       # (-1, 0.0, 0.515)
+  #         robot_position: [-1.05, 0.0, 0.515]
+  #         robot_orientation: [1.0, 0.0, 0.0, 0.0]
+  #         joint_configuration: [0.00, -1.6, 1.87, 0.0, 1.04, 0.0, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
+  #       handle_left:
+  #         robot_position: [-0.1, 1.18, 0.515]
+  #         robot_orientation: [0.707, 0.0, 0.0, -0.707]
+  #         joint_configuration: [-0.00, -0.8, 1.3, 0.00, 1.02, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
+  #       handle_right:
+  #         robot_position: [0.0, -1.18, 0.515]
+  #         robot_orientation: [0.707, 0.0, 0.0, 0.707]
+  #         joint_configuration: [0.10, -0.84, 1.36, 0.00, 1.1, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
+  
+
+
+  bucket_articulated:
+    asset_path: "source/SuperQ_ALORE/SuperQ_ALORE/assets/objects/articulated-object/basket_articulated.usd"
+    tracked_body_name: "Chassis"
+    poses:
+      shorter_side:
+        robot_position: [-1.13, 0.0, 0.515]
+        robot_orientation: [ 1.0, 0.0, 0, 0.0]
+        joint_configuration: [0.00, -0.85, 1.39, 0.00, 0.95, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x
+      longer_side:
+        robot_position: [0.0, -1.08, 0.515]
+        robot_orientation: [0.707, 0.0, 0.0, 0.707]
+        joint_configuration: [0.00, -0.85, 1.39, 0.00, 0.95, 0.00, -0.9] # sh0, sh1, el0, el1, wr0, wr1, f1x

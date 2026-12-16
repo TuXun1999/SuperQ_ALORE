@@ -1,0 +1,106 @@
+{
+  "asset": "Lamper XL basket fastened to Performax 18 x 12 wooden dolly",
+  "source_example": "movi_nester.usda",
+  "dolly": {
+    "manufacturer": "Performax",
+    "menards_sku": "2641712",
+    "length_m": 0.46,
+    "width_m": 0.305,
+    "overall_dolly_height_m": 0.125,
+    "height_assumed_at_basket_base_m": 0.125,
+    "nominal_mass_kg": 2.44,
+    "suggested_mass_range_kg": [
+      2.0,
+      3.2
+    ]
+  },
+  "basket": {
+    "name": "Home Logic Lamper XL",
+    "mass_kg": 1.3,
+    "nominal_mass_range_kg": [
+      1.0,
+      1.5
+    ],
+    "base_height_above_floor_m": 0.125,
+    "height_m": 0.5588,
+    "visuals": "embedded from prior generated basket asset"
+  },
+  "combined": {
+    "nominal_mass_kg": 3.7399999999999998,
+    "estimated_mass_range_kg": [
+      3.0,
+      4.7
+    ],
+    "estimated_com_m_in_dolly_base_frame": [
+      -0.0024385026737967913,
+      0,
+      0.20059358288770052
+    ],
+    "bbox_geometric_center_approx_m": [
+      0,
+      0,
+      0.3419
+    ],
+    "approx_com_offset_from_bbox_center_m": [
+      -0.0024385026737967913,
+      0,
+      -0.14130641711229946
+    ],
+    "frame": "origin at center of dolly, floor plane z=0"
+  },
+  "chassis": {
+    "mass_kg": 3.02,
+    "com_m": [
+      0,
+      0,
+      0.237
+    ],
+    "diagonal_inertia_kg_m2": [
+      0.14,
+      0.17,
+      0.09
+    ]
+  },
+  "caster": {
+    "count": 4,
+    "swivel_pivot_height_m": 0.085,
+    "swivel_pivot_xy_m": [
+      [
+        0.183,
+        0.116,
+        0.085
+      ],
+      [
+        0.183,
+        -0.116,
+        0.085
+      ],
+      [
+        -0.183,
+        0.116,
+        0.085
+      ],
+      [
+        -0.183,
+        -0.116,
+        0.085
+      ]
+    ],
+    "wheel_radius_m": 0.028,
+    "wheel_diameter_m": 0.056,
+    "wheel_mass_kg": 0.08,
+    "fork_mass_kg": 0.1,
+    "caster_trailing_offset_m": 0.016,
+    "caster_swivel_joint_friction_nominal": 0.012,
+    "wheel_roll_joint_friction_nominal": 0.002,
+    "wheel_static_friction_nominal": 0.8,
+    "wheel_dynamic_friction_nominal": 0.6
+  },
+  "assumptions": [
+    "Dolly mass and wheel sizes not available as specifications; estimated.",
+    "Casters simplified as single black wheels, independent passive revolute swivel and roll joints.",
+    "Basket and dolly physically attached; no independent basket motion.",
+    "No Isaac Sim runtime validation has been performed.",
+    "Physical friction depends on ground contact material and combine mode."
+  ]
+}

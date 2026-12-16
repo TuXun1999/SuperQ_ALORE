@@ -436,7 +436,7 @@ class EventCfg:
         mode="reset",
         params={
             "mass_range": (5, 8),
-            "friction_range": (0.02, 0.05), #(0.15, 0.35),
+            "friction_range": (0.02, 0.05),
             "com_range": {
                 "x": (-0.05, 0.05),
                 "y": (-0.0, 0.0),

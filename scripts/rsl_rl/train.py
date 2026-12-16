@@ -96,6 +96,7 @@ from datetime import datetime
 import gymnasium as gym
 import isaaclab_tasks  # noqa: F401
 import torch
+from isaaclab.assets import ArticulationCfg
 from isaaclab.envs import (
     DirectMARLEnv,
     DirectMARLEnvCfg,
@@ -223,8 +224,9 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
 
     # Wrap the runner's act method to apply action clipping
     # This ensures stock RSL-RL PPO actions are clipped to safe bounds from PhysicActorCritic
+    vy_clip = 0.3 if isinstance(getattr(env_cfg.scene, "target_object", None), ArticulationCfg) else 0.0
     action_clip = torch.tensor(
-        [0.6, 0.3, 0.6, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0, 0, 0],
+        [0.6, vy_clip, 0.6, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0, 0, 0],
         device=agent_cfg.device
     )
     original_act = runner.alg.act

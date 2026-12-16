@@ -64,6 +64,11 @@ _build
 
 # Tests
 tests/
+!/tests/
+/tests/*
+!/tests/test_articulated_object_assets.py
+!/tests/test_articulated_object_workflow.py
+!/tests/test_articulated_object_physics.py
 
 # Docker history
 .isaac-lab-docker-history

@@ -168,7 +168,6 @@ def main():
             actions[:, :3] = torch.tensor([-0.2, 0.0, 0.0], device=env.unwrapped.device) # command a base velocity to move forward after chair reset, to avoid the disturbance from chair reset and keep the grasping pose stable
 
             obs, _, _, _, _ = env.step(actions)
-
             timestep += 1
             timestep = timestep % steps
             recorded_steps += 1

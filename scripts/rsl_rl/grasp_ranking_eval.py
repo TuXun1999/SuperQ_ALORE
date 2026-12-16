@@ -14,6 +14,7 @@ from isaaclab.app import AppLauncher
 
 # local imports
 import cli_args # isort: skip
+from evaluation_results import EvaluationResults
 
 # add argparse arguments
 parser = argparse.ArgumentParser(description="Evaluate grasp-ranking and fixed-grasp RSL-RL policies.")
@@ -82,6 +83,7 @@ parser.add_argument(
     help="Evaluation horizon in control steps. Each video records up to video_length frames from this rollout.",
 )
 # append RSL-RL cli arguments
+parser.add_argument("--results_file", type=str, default=None, help="Optional CSV file for per-rollout statistics.")
 cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
 AppLauncher.add_app_launcher_args(parser)
@@ -484,6 +486,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     vec_env.reset()
 
     rollout_idx = 0
+    results = EvaluationResults(args_cli.results_file)
     video_recorder = env if args_cli.video else None
     for policy_test_type, policy, policy_nn in zip(policy_test_list, policy_list, policy_nn_list):
         # Make up the evaluation plan for each policy
@@ -513,6 +516,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
                 video_recorder.start_recording(video_name)
                 print(f"[INFO] Recording rollout video: {video_name}.mp4")
 
+            completed_steps = 0
             for step in range(rollout_steps):
                 if not simulation_app.is_running():
                     break
@@ -522,6 +526,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
                     actions = torch.clamp(actions, -action_clip, action_clip)
                     obs, _, dones, _ = vec_env.step(actions)
                     policy_nn.reset(dones)
+                completed_steps += 1
 
                 # Save exactly the requested prefix of the rollout, but keep
                 # stepping afterward so evaluation metrics use the full horizon.
@@ -557,6 +562,19 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
                 f"object_to_goal_yaw_diff={yaw_diff:.4f} "
                 f"keypoint_angle_error_degree={kp_err:.4f}"
             )
+            if completed_steps:
+                results.record(
+                    object_name=object_name,
+                    object_type="rigid",
+                    tracked_body_name="root",
+                    target_set_id=args_cli.target_set_id,
+                    seed=env_cfg.seed,
+                    policy_type=policy_test_type,
+                    mode=mode,
+                    pose_idx=pose_idx.detach().cpu().tolist() if isinstance(pose_idx, torch.Tensor) else pose_idx,
+                    steps=completed_steps,
+                    **metric_summary,
+                )
             # A rollout can stop early when the simulator closes. Flush any
             # partial recording so it remains usable instead of being lost.
             if video_recorder is not None and video_recorder.recording:

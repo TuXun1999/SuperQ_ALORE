@@ -150,17 +150,17 @@ class CommandsCfg:
         curriculum_initial_yaw_range=(0, 0), # start with no yaw displacement
         curriculum_yaw_step=math.pi / 18.0, # increase yaw range by 10 degrees on each side per curriculum level
         curriculum_max_yaw=math.pi / 2.0, # maximum yaw range is 90 degrees
-        debug_vis=True,
-        debug_vis_keypoints=True,
+        debug_vis=False,
+        debug_vis_keypoints=False,
         debug_vis_keypoint_radius=0.04,
         # if enable_yaw_curriculum is set, then the yaw of the goal pose is not actually used. 
         # Instead, the curriculum will control the yaw range for sampling the goal pose, and 
         # the actual yaw value in the command will be reset in the constructor.
         ranges=mdp.GoalPoseCommandCfg.Ranges(
-            pos_x=(0.5, 0.50),
-            pos_y=(-0.0, 0.0),
+            pos_x=(-1.0, 1.0),
+            pos_y=(-1.0, 1.0),
             pos_z=(0.0, 0.0),
-            yaw=(0.523, 0.523),
+            yaw=(-math.pi/2, math.pi/2),
         ),
     )
 
@@ -667,8 +667,8 @@ class EventCfg:
         func=mdp.reset_object_physical_properties,
         mode="reset",
         params={
-            "mass_range": (11, 12),
-            "friction_range": (0.02, 0.05),
+            "mass_range": (5, 8),
+            "friction_range": (0.15, 0.35),
             "com_range": {
                 "x": (-0.15, 0.15),
                 "y": (-0.0, 0.0),

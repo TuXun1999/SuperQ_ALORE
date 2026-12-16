@@ -1,4 +1,4 @@
-"""Goal-pose command that follows the QiVi upper assembly rather than its root."""
+"""Goal-pose command that follows the selected object's upper-body link."""
 
 from __future__ import annotations
 
@@ -15,23 +15,23 @@ from isaaclab.managers import CommandTerm, CommandTermCfg
 from isaaclab.markers import VisualizationMarkers, VisualizationMarkersCfg
 from isaaclab.utils import configclass
 
-from ..articulated_chair import upper_body_pose_w
+from ..articulated_object import tracked_body_pose_w
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedEnv
 
 
-class ArticulatedChairGoalPoseCommand(CommandTerm):
-    """Sample world-frame goals for the chair ``frame`` link.
+class ArticulatedObjectGoalPoseCommand(CommandTerm):
+    """Sample world-frame goals for the configured object upper-body link.
 
     The command mirrors the existing goal-pose command's x/y/yaw interface, but
     never reads the rigid-object catalog.  Consequently the goal quaternion is
     based on the upper assembly's live orientation rather than the free base.
 
     When debug visualization is enabled, a hollow ground square joined to an
-    outlined heading arrow shows the target pose of the ``frame`` link.  This
+    outlined heading arrow shows the target pose of the tracked body. This
     represents the tracked upper assembly rather than spawning a second,
-    physically misleading copy of the whole articulated chair.
+    physically misleading copy of the whole articulated object.
     """
 
     def __init__(self, cfg, env: ManagerBasedEnv):
@@ -117,7 +117,7 @@ class ArticulatedChairGoalPoseCommand(CommandTerm):
             return
 
         origins = self._env.scene.env_origins[env_ids]
-        frame_pos_w, frame_quat_w = upper_body_pose_w(self._env)
+        frame_pos_w, frame_quat_w = tracked_body_pose_w(self._env, body_name=self.cfg.body_name)
         samples = torch.empty((env_ids.numel(), 4), device=self.device)
         samples[:, 0].uniform_(*self.cfg.ranges.pos_x)
         samples[:, 1].uniform_(*self.cfg.ranges.pos_y)
@@ -133,13 +133,16 @@ class ArticulatedChairGoalPoseCommand(CommandTerm):
         self.goal_quat_w[env_ids] = math_utils.quat_mul(yaw_delta, frame_quat_w[env_ids])
 
     def _update_metrics(self) -> None:
-        frame_pos_w, frame_quat_w = upper_body_pose_w(self._env)
+        frame_pos_w, frame_quat_w = tracked_body_pose_w(self._env, body_name=self.cfg.body_name)
         position_error = torch.linalg.vector_norm((self.goal_w - frame_pos_w)[:, :2], dim=-1)
         goal_yaw = math_utils.euler_xyz_from_quat(self.goal_quat_w)[2]
         frame_yaw = math_utils.euler_xyz_from_quat(frame_quat_w)[2]
         yaw_error = torch.atan2(torch.sin(goal_yaw - frame_yaw), torch.cos(goal_yaw - frame_yaw)).abs()
-        self.metrics["upper_body_to_goal_dist"] = position_error
-        self.metrics["upper_body_to_goal_yaw_diff"] = yaw_error
+        yaw_error_deg = torch.rad2deg(yaw_error)
+        self.metrics["tracked_body_to_goal_dist"] = position_error
+        self.metrics["tracked_body_to_goal_yaw_diff"] = yaw_error
+        self.metrics["tracked_body_angle_error_degree"] = yaw_error_deg
+        
         self.metrics["success_rate"] = (
             (position_error <= float(getattr(self.cfg, "success_object_to_goal_dist_thresh_m", 0.10)))
             & (torch.rad2deg(yaw_error) <= float(getattr(self.cfg, "success_keypoint_angle_error_thresh_deg", 10.0)))
@@ -161,7 +164,7 @@ class ArticulatedChairGoalPoseCommand(CommandTerm):
                 self._goal_outline_vis.set_visibility(False)
 
     def _debug_vis_callback(self, event) -> None:
-        """Show the target location and yaw of the chair's tracked ``frame`` link."""
+        """Show the target location and yaw of the object's tracked upper-body link."""
 
         del event
         # A queued render callback can run after the environment closes.
@@ -171,7 +174,7 @@ class ArticulatedChairGoalPoseCommand(CommandTerm):
         # The command is expressed at the elevated upper assembly.  The debug
         # marker instead lives on each environment's ground plane, while
         # retaining its x/y location and yaw.  This keeps it visible even when
-        # the chair overlaps the target at success.
+        # the object overlaps the target at success.
         goal_ground_w = self.goal_w.clone()
         goal_ground_w[:, 2] = self._env.scene.env_origins[:, 2] + self.cfg.goal_marker_ground_offset
         goal_yaw = math_utils.euler_xyz_from_quat(self.goal_quat_w)[2]
@@ -198,10 +201,11 @@ class ArticulatedChairGoalPoseCommand(CommandTerm):
 
 
 @configclass
-class ArticulatedChairGoalPoseCommandCfg(CommandTermCfg):
-    """Configuration for a goal expressed at the chair's ``frame`` link."""
+class ArticulatedObjectGoalPoseCommandCfg(CommandTermCfg):
+    """Configuration for a goal expressed at the selected object upper-body link."""
 
-    class_type: type = ArticulatedChairGoalPoseCommand
+    class_type: type = ArticulatedObjectGoalPoseCommand
+    body_name: str = MISSING
 
     @configclass
     class Ranges:
@@ -231,7 +235,7 @@ class ArticulatedChairGoalPoseCommandCfg(CommandTermCfg):
     goal_heading_head_length: float = 0.25
     goal_heading_head_width: float = 0.36
     goal_outline_visualizer_cfg: VisualizationMarkersCfg = VisualizationMarkersCfg(
-        prim_path="/Visuals/Command/articulated_chair_goal_outline",
+        prim_path="/Visuals/Command/articulated_object_goal_outline",
         markers={
             "edge": sim_utils.CuboidCfg(
                 # Each instance is scaled to the length, width and height of

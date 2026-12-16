@@ -24,16 +24,16 @@ gym.register(
     },
 )
 
-# Articulated QiVi-chair training environment.  This is intentionally a
+# YAML-selected articulated-object training environment.  This is intentionally a
 # separate registration so existing rigid-object training runs are unchanged.
 gym.register(
-    id="Template-Superq-Alore-Articulated-Chair-v0",
+    id="Template-Superq-Alore-Articulated-Object-v0",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.articulated_chair_env_cfg:ArticulatedChairEnvCfg",
-        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:ArticulatedChairPPORunnerCfg",
-        "rsl_rl_grasp_ranking_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:PPORunnerGraspRankingCfg",
+        "env_cfg_entry_point": f"{__name__}.articulated_object_env_cfg:ArticulatedObjectEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:ArticulatedObjectPPORunnerCfg",
+        "rsl_rl_grasp_ranking_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:ArticulatedObjectPPORunnerGraspRankingCfg",
         "rsl_rl_superqalore_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:PPOSuperQALORERunnerCfg",
     },
 )
@@ -83,3 +83,42 @@ gym.register(
         "rsl_rl_grasp_ranking_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:PPORunnerGraspRankingCfg",
     },
 )
+
+# Articulated-object comparisons keep the object-trained observation layout and
+# use the upper assembly instead of the rigid-object root pose.
+gym.register(
+    id="Grasp-Ranking-Articulated-Object-EVAL",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": (
+            f"{__name__}.grasp_ranking_env_articulated_object:GraspRankingArticulatedObjectEnvEvalCfg"
+        ),
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:ArticulatedObjectPPORunnerCfg",
+        "rsl_rl_grasp_ranking_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:ArticulatedObjectPPORunnerGraspRankingCfg",
+    },
+)
+
+gym.register(
+    id="Grasp-Ranking-Articulated-Object-PLAY",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": (
+            f"{__name__}.grasp_ranking_env_articulated_object:GraspRankingArticulatedObjectEnvPlayCfg"
+        ),
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:ArticulatedObjectPPORunnerCfg",
+        "rsl_rl_grasp_ranking_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:ArticulatedObjectPPORunnerGraspRankingCfg",
+    },
+)
+
+# Compatibility for existing launch commands; new code uses Articulated-Object.
+for legacy_id, task_id in (
+    ("Template-Superq-Alore-Articulated-Chair-v0", "Template-Superq-Alore-Articulated-Object-v0"),
+    ("Grasp-Ranking-Articulated-Chair-EVAL", "Grasp-Ranking-Articulated-Object-EVAL"),
+    ("Grasp-Ranking-Articulated-Chair-PLAY", "Grasp-Ranking-Articulated-Object-PLAY"),
+):
+    gym.register(
+        id=legacy_id, entry_point="isaaclab.envs:ManagerBasedRLEnv",
+        disable_env_checker=True, kwargs=gym.spec(task_id).kwargs.copy(),
+    )

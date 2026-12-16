@@ -20,7 +20,7 @@ class ReturnAgentHelper:
         
         # Return estimation agent (during middle of PPO training) configuration
         self.return_agent_interval = int(cfg.get("return_agent_interval", 1000)) # By default, only at the end of the training
-        self.return_agent_train_steps = int(cfg.get("return_agent_train_steps", 5000))
+        self.return_agent_train_steps = int(cfg.get("return_agent_train_steps", 50000))
         self.return_agent_batch_size = int(cfg.get("return_agent_batch_size", 256))
         self.return_agent_lr = float(cfg.get("return_agent_lr", 1e-3))
         self.gamma = float(cfg.get("gamma", 0.99))

@@ -55,7 +55,7 @@ parser.add_argument("--real-time", action="store_true", default=False, help="Run
 parser.add_argument(
     "--visualize-base-command",
     action="store_true",
-    help="Show env 0's vx (m/s) and vtheta (rad/s) commands sent to ReLIC in a Tk window, "
+    help="Show env 0's vx, vy (m/s), and vtheta (rad/s) commands sent to ReLIC in a Tk window, "
     "with 10 seconds of simulation-time history. Requires a desktop display.",
 )
 # append RSL-RL cli arguments
@@ -84,6 +84,7 @@ import gymnasium as gym
 import isaaclab_tasks  # noqa: F401
 import SuperQ_ALORE.tasks  # noqa: F401
 import torch
+from isaaclab.assets import ArticulationCfg
 from isaaclab.envs import (
     DirectMARLEnv,
     DirectMARLEnvCfg,
@@ -212,7 +213,10 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
 
     # obtain the trained policy for inference
     policy = runner.get_inference_policy(device=env.unwrapped.device)
-    action_clip = torch.tensor([0.6, 0.0, 0.6, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0, 0, 0], device=env.unwrapped.device)
+    vy_clip = 0.3 if isinstance(getattr(env_cfg.scene, "target_object", None), ArticulationCfg) else 0.0
+    action_clip = torch.tensor(
+        [0.6, vy_clip, 0.6, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0, 0, 0], device=env.unwrapped.device
+    )
 
     # extract the neural network module
     # we do this in a try-except to maintain backwards compatibility.
@@ -269,9 +273,11 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
                 simulation_time += dt
                 if base_command_visualizer is not None:
                     try:
-                        # Transfer only env 0's forward speed and yaw rate.
-                        vx, vtheta = base_command_term._cached_base_velocity[0, [0, 2]].detach().cpu().tolist()
-                        if not base_command_visualizer.update(vx=vx, vtheta=vtheta, simulation_time=simulation_time):
+                        # Transfer env 0's forward speed, lateral speed, and yaw rate.
+                        vx, vy, vtheta = base_command_term._cached_base_velocity[0, :3].detach().cpu().tolist()
+                        if not base_command_visualizer.update(
+                            vx=vx, vy=vy, vtheta=vtheta, simulation_time=simulation_time
+                        ):
                             base_command_visualizer = None
                     except Exception as error:
                         print(f"[WARN] Base command visualization disabled: {error}")

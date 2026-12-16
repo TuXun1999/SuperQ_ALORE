@@ -55,14 +55,14 @@ class BaseCommandVisualizer:
             if self._process is not None:
                 self._process.stdout.close()
 
-    def update(self, *, vx, vtheta, simulation_time):
+    def update(self, *, vx, vy, vtheta, simulation_time):
         """Publish one env-0 command; return False if the viewer has closed."""
         if self._closed:
             return False
         if self._process.poll() is not None:
             self.close()
             return False
-        sample = (float(simulation_time), float(vx), float(vtheta))
+        sample = (float(simulation_time), float(vx), float(vy), float(vtheta))
         if not all(math.isfinite(value) for value in sample):
             raise ValueError("Base command display requires finite times and velocities.")
         # A short line fits within PIPE_BUF, so nonblocking writes are atomic.
@@ -123,8 +123,8 @@ class _CommandWindow:
         self._last_received_at = None
         os.set_blocking(sample_fd, False)
         root.title("Isaac Sim | Env 0 high-level base command to ReLIC")
-        root.geometry("960x640")
-        root.minsize(700, 520)
+        root.geometry("960x840")
+        root.minsize(700, 700)
         self.canvas = tk.Canvas(root, bg=self.BACKGROUND, highlightthickness=0)
         self.canvas.pack(fill=tk.BOTH, expand=True)
         root.after(0, self._refresh)
@@ -158,9 +158,9 @@ class _CommandWindow:
     def _draw(self, now):
         c = self.canvas
         c.delete("all")
-        width, height = max(700, c.winfo_width()), max(520, c.winfo_height())
+        width, height = max(700, c.winfo_width()), max(700, c.winfo_height())
         self._text(26, 18, "Env 0 | High-level base command → ReLIC", color="#eef4fa", size=20)
-        self._text(26, 55, "Body frame  |  vy = 0 m/s  |  vx limit ±0.6 m/s  |  vtheta limit ±0.6 rad/s")
+        self._text(26, 55, "Body frame  |  vx, vy in m/s  |  vtheta in rad/s")
         age = None if self._last_received_at is None else max(0.0, time.monotonic() - self._last_received_at)
         if age is None:
             status = "Waiting for the first command (after simulation reset)…"
@@ -169,10 +169,11 @@ class _CommandWindow:
         else:
             status = f"No new command for {age:.1f} s  |  readouts show the last received command"
         self._text(26, 82, status, color="#a7d5be" if age is not None and age <= self.STALE_SECONDS else "#e7b66d")
-        panel_height = (height - 168) / 2
+        panel_height = (height - 168) / 3
         for index, name, unit, color, positive, negative in (
             (1, "vx", "m/s", "#61bfff", "FORWARD", "BACKWARD"),
-            (2, "vtheta", "rad/s", "#f7bc65", "LEFT / CCW", "RIGHT / CW"),
+            (2, "vy", "m/s", "#7fdb9b", "LEFT", "RIGHT"),
+            (3, "vtheta", "rad/s", "#f7bc65", "LEFT / CCW", "RIGHT / CW"),
         ):
             panel_top = 118 + (index - 1) * panel_height
             value = self.history[-1][index] if self.history else None
@@ -237,7 +238,10 @@ def _demo():
         while True:
             elapsed = time.monotonic() - start
             if not viewer.update(
-                vx=0.6 * math.sin(elapsed), vtheta=0.6 * math.sin(0.7 * elapsed), simulation_time=elapsed
+                vx=0.6 * math.sin(elapsed),
+                vy=0.6 * math.sin(0.85 * elapsed),
+                vtheta=0.6 * math.sin(0.7 * elapsed),
+                simulation_time=elapsed,
             ):
                 break
             time.sleep(0.02)

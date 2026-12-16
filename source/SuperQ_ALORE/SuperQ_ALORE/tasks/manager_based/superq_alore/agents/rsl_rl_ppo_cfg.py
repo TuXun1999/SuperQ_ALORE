@@ -43,18 +43,18 @@ class PPORunnerCfg(RslRlOnPolicyRunnerCfg):
 
 
 @configclass
-class ArticulatedChairPPORunnerCfg(PPORunnerCfg):
-    """PPO settings for the articulated-chair task.
+class ArticulatedObjectPPORunnerCfg(PPORunnerCfg):
+    """PPO settings for the articulated-object task.
 
     Use a log-parameterized action-noise standard deviation.  Unlike the
     legacy scalar parameter, it cannot become negative during PPO updates.
     """
 
-    experiment_name = "SuperQ_ALORE_ArticulatedChair"
+    experiment_name = "SuperQ_ALORE_ArticulatedObjects"
     policy = RslRlPpoActorCriticCfg(
         class_name="ActorCritic",
         init_noise_std=1.0,
-        noise_std_type="log",
+        noise_std_type="scalar",
         actor_hidden_dims=[512, 256, 128],
         critic_hidden_dims=[512, 256, 128],
         activation="elu",
@@ -92,6 +92,21 @@ class PPORunnerGraspRankingCfg(RslRlOnPolicyRunnerCfg):
         desired_kl=0.01,
         max_grad_norm=1.0,
     )
+
+
+@configclass
+class ArticulatedObjectPPORunnerGraspRankingCfg(PPORunnerGraspRankingCfg):
+    """Shared-policy and grasp-utility training for YAML-selected articulations."""
+
+    experiment_name = "Grasp_Ranking"
+    policy = RslRlPpoActorCriticCfg(
+            class_name="ActorCritic",
+            init_noise_std=1.0,
+            noise_std_type="scalar",
+            actor_hidden_dims=[512, 256, 128],
+            critic_hidden_dims=[512, 256, 128],
+            activation="elu",
+        )
     
 @configclass
 class PPOSuperQALORERunnerCfg(RslRlOnPolicyRunnerCfg):

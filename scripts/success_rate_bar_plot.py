@@ -7,7 +7,7 @@ import numpy as np
 
 
 # Each sub-policy needs one success rate per object, in the same order.
-OBJECTS = ["Chair1", "Chair2", "Chair3", "Cart1", "Cart2", "Bucket1", "Bucket2", "Bucket3"]
+OBJECTS = ["Chair-1", "Chair-2", "Chair-3", "Cart-1", "Cart-2", "Cart-3", "Walker-1", "Walker-2", "Walker-3", "Bucket-1", "Bucket-2", "Bucket-3"]
 SUB_POLICY_RESULTS = {
     # First three: warm-color group => PPO-i
     # "Sub-policy Alpha": [69.20, 61.47, 56.23, 85.38],
@@ -15,10 +15,10 @@ SUB_POLICY_RESULTS = {
     # "Sub-policy Gamma": [70.48, 62.70, 69.41, 0.00],
     
     # Best $PPO_i$
-    "Best $PPO_i$": [0.7820, 0.7151, 0.7593, 0.8213, 0.8132, 0.8889, 0.8108, 0.7991],
+    "Best $PPO_i$": [0.7820, 0.7151, 0.7593, 0.8213, 0.8704, 0.8132, 0.9165, 0.8113, 0.8406, 0.8889, 0.8108, 0.7991],
     # Last two: cool colors, with spacing between them => PPO random & Grasp-TAGS.
-    "$PPO_g +$ random": [0.7588, 0.6028, 0.7249, 0.8462, 0.6438, 0.8186, 0.8223, 0.7085],
-    "$\mathbf{Grasp-TAGS ({Ours})}$": [0.9365, 0.8472, 0.8962, 0.9551, 0.8689, 0.9258, 0.9187, 0.8389],
+    "$PPO_g +$ random": [0.7588, 0.6028, 0.7249, 0.8462, 0.8040, 0.6438, 0.8623, 0.7559, 0.8218, 0.8186, 0.8223, 0.7085],
+    "$\mathbf{Grasp-TAGS ({Ours})}$": [0.9365, 0.8472, 0.8962, 0.9551, 0.9658, 0.8689, 0.9751, 0.9788, 0.9378, 0.9258, 0.9187, 0.8389],
 }
 
 PLOT_TITLE = "Policy Success Rates by Object"
@@ -105,27 +105,30 @@ def create_plot() -> None:
             bars,
             fmt="%.2f",
             padding=2,
-            fontsize=16 if count <= 5 else 12,
+            fontsize=12 if count <= 5 else 10,
             rotation=0,
             fontweight="bold" if name == "$\mathbf{Grasp-TAGS ({Ours})}$" else "normal",
         )
 
-    ax.set_title(PLOT_TITLE, fontsize=18, pad=12)
-    ax.set_xlabel("Object", fontsize=15)
-    ax.set_ylabel("Success Rate", fontsize=15)
+    ax.set_title(PLOT_TITLE, fontsize=22, pad=60)
+    ax.set_xlabel("Objects", fontsize=22)
+    ax.set_ylabel("Success Rate", fontsize=20, rotation=0, ha="left", va="bottom")
+    ax.yaxis.set_label_coords(0.0, 1.02)
     ax.set_xticks(x, OBJECTS)
-    ax.tick_params(axis="x", labelsize=14)
-    ax.tick_params(axis="y", labelsize=14)
+    ax.margins(x=0.01)
+    ax.tick_params(axis="x", labelsize=20)
+    ax.tick_params(axis="y", labelsize=16)
     ax.set_ylim(0, 1.10)
     ax.set_yticks(np.arange(0, 1.01, 0.2))
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
+    # Place the legend above the axes to keep bar values visible.
     ax.legend(
         ncol=min(count, 5),
-        loc="upper center",
-        bbox_to_anchor=(0.5, 1.00),
-        fontsize=13,
-        title_fontsize=14,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.02),
+        fontsize=17,
+        title_fontsize=18,
     )
 
     fig.tight_layout()

@@ -256,14 +256,15 @@ class EventCfg:
         }
     )
     
-    # Reset active object + robot consistently from sampled catalog pose.
+    # Override only the seven initial arm angles; the reset function starts
+    # all other joints from the robot's configured default positions.
     reset_object_and_robot_teleop = EventTerm(
         func=mdp.reset_joints_around_grasp_pose,
         mode="reset",
         params={
             "position_range": (-0.0, 0.0),
             "velocity_range": (-0.0, 0.0),
-            "joint_position_ref": OBJECT_TELEOPERATION_INFO[1],  # use the joint positions corresponding to the initial pose of the object
+            "joint_position_ref": OBJECT_TELEOPERATION_INFO[1],
             "asset_cfg": SceneEntityCfg("robot"),
         }
     )

@@ -51,6 +51,8 @@ class ObjectEntry:
     asset_path: str
     decomposition_path: str | None
     poses: tuple[PoseEntry, ...]
+    # Articulated tasks track this rigid-body link, rather than a visual mesh.
+    tracked_body_name: str | None = None
 
 
 def _resolve_asset_path(raw_path: str) -> str:
@@ -105,6 +107,12 @@ def load_pregrasp_catalog(catalog_path: Path | None = None) -> tuple[ObjectEntry
             raise ValueError(f"Object '{object_id}' is missing asset_path.")
         asset_path = _resolve_asset_path(raw_path)
 
+        tracked_body_name = obj_data.get("tracked_body_name")
+        if tracked_body_name is not None:
+            if not isinstance(tracked_body_name, str) or not tracked_body_name.strip():
+                raise ValueError(f"Object '{object_id}': tracked_body_name must be a non-empty body name.")
+            tracked_body_name = tracked_body_name.strip()
+
         # resolve the path of the file containing the locations of the key nodes to represent the object shape
         key_nodes_path = obj_data.get("decomposition_path")
         key_nodes_path = _resolve_asset_path(key_nodes_path) if key_nodes_path else None
@@ -151,6 +159,7 @@ def load_pregrasp_catalog(catalog_path: Path | None = None) -> tuple[ObjectEntry
             asset_path=asset_path,
             decomposition_path=key_nodes_path,
             poses=tuple(pose_entries),
+            tracked_body_name=tracked_body_name,
         ))
 
     return tuple(object_entries)

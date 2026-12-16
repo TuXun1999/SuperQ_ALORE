@@ -3,7 +3,7 @@ from isaaclab.assets import RigidObjectCfg
 from isaaclab.assets import ArticulationCfg
 from isaaclab.actuators import ImplicitActuatorCfg
 import isaaclab.utils.math as math_utils
-from pathlib import Path
+from SuperQ_ALORE.assets.articulated_object import get_articulated_object_asset
 from SuperQ_ALORE.assets.object_catalog import ARM_JOINT_NAMES_IN_ORDER, OBJECT_CATALOG
 import numpy as np
 # Default configurations for the object
@@ -71,38 +71,24 @@ CATALOG_OBJECT_CFGS = create_target_object_cfg()
 
 
 # -----------------------------------------------------------------------------
-# Articulated-chair scene asset
+# Articulated-object scene asset
 # -----------------------------------------------------------------------------
 # Keep this configuration separate from ``CATALOG_OBJECT_CFGS``.  The rigid-body
 # environments intentionally continue to spawn the full catalog of
 # ``RigidObjectCfg`` instances above.
-ARTICULATED_CHAIR_USD_PATH = str(
-    Path(__file__).resolve().parents[4] / "assets" / "objects" / "articulated-chair" / "qivi.usdc"
-)
-
-# ``frame`` is the common parent of the QiVi seat and back.  It is the stable
-# upper-assembly reference used by the articulated-chair environment for
-# object-pose observations, commands, rewards, and success checks.
-ARTICULATED_CHAIR_UPPER_BODY_NAME = "frame"
-
-# The authored QiVi frame pose with the gas lift fixed at its lowest setting,
-# expressed in the articulation-root frame. This forms the fixed pre-grasp
-# observation; live tracking always reads the simulated ``frame`` link pose.
-ARTICULATED_CHAIR_UPPER_BODY_INITIAL_POS_B = (0.0, 0.0, 0.3512)
-
-
 def create_articulated_target_object_cfg() -> ArticulationCfg:
-    """Create the free-base QiVi chair articulation used by the chair task.
+    """Create the free-base articulation selected by the uncommented YAML object.
 
     The USD supplies the collision shapes, masses, and joint limits.  The
     joints are deliberately passive in this task while a copied instance is
     spawned for every vectorized environment.
     """
 
+    object_asset = get_articulated_object_asset()
     return ArticulationCfg(
         prim_path="{ENV_REGEX_NS}/target_object",
         spawn=sim_utils.UsdFileCfg(
-            usd_path=ARTICULATED_CHAIR_USD_PATH,
+            usd_path=object_asset.asset_path,
             rigid_props=sim_utils.RigidBodyPropertiesCfg(
                 rigid_body_enabled=True,
                 disable_gravity=False,
@@ -113,8 +99,7 @@ def create_articulated_target_object_cfg() -> ArticulationCfg:
             articulation_props=sim_utils.ArticulationRootPropertiesCfg(
                 enabled_self_collisions=False,
                 fix_root_link=False,
-                # 20-body chair with 18 movable joints and a fixed gas lift,
-                # simulated at 200 Hz: 12 position / 4 velocity iterations.
+                # Keep the existing articulated-object solver settings.
                 solver_position_iteration_count=12,
                 solver_velocity_iteration_count=4,
                 sleep_threshold=0.0,
@@ -123,20 +108,17 @@ def create_articulated_target_object_cfg() -> ArticulationCfg:
             # environment namespace.
             copy_from_source=True,
         ),
-        # The wheel geometry reaches slightly below the authored root frame;
-        # this offset matches the supplied chair reference configuration.
         init_state=ArticulationCfg.InitialStateCfg(
-            pos=(0.0, 0.0, 0.02),
+            pos=(0.0, 0.0, 0.0),
             joint_pos={".*": 0.0},
             joint_vel={".*": 0.0},
         ),
         soft_joint_pos_limit_factor=1.0,
         # Preserve the physical springs and damping authored in the USD:
-        # the seat/back return springs and caster resistance. The gas lift
-        # is a fixed joint at minimum height and has no actuator target.
+        # any seat/back return springs and caster resistance.
         # None imports the USD gains; zero would disable those mechanisms.
         # Reset events restore the USD spring rest positions. The policy
-        # commands only the robot, never these passive chair joints.
+        # commands only the robot, never these passive object joints.
         actuators={
             "passive_joints": ImplicitActuatorCfg(
                 joint_names_expr=[".*"],
@@ -151,8 +133,8 @@ def create_target_obj_teleoperation_cfg(object_idx = 0, pose_idx = 0):
     # Object init pos & rot
     # obj_pos = OBJECT_CATALOG[object_idx].poses[pose_idx].position
     # obj_rot = OBJECT_CATALOG[object_idx].poses[pose_idx].orientation
-    obj_pos = (10.0, 0.0, 0.0)
-    obj_rot = (0.707, 0.0, 0.0, 0.707)
+    obj_pos = (0.1, 0.0, 0.0)
+    obj_rot = (1.0, 0.0, 0.0, 0.0)
     # Construct the object
     target_obj_cfg = RigidObjectCfg(
         prim_path=f"/World/envs/env_0/target_object",
@@ -166,36 +148,17 @@ def create_target_obj_teleoperation_cfg(object_idx = 0, pose_idx = 0):
             rot=obj_rot,
         ),
     )
-    joint_position = OBJECT_CATALOG[object_idx].poses[pose_idx].joint_positions
-    
-    # An initial value to rise the robotic arm
+    # Manually chosen initial arm pose, shared by reset and the teleoperation GUI.
     joint_angle_val = [
-        -0.000942,  # arm_sh0
-        -3.114827,  # arm_sh1
-        3.133373,   # arm_el0
-        1.559898,   # arm_el1
-        -0.002241,  # arm_wr0
-        -1.569777,  # arm_wr1
-        -1.556664,  # arm_f1x
+        -0.0,  # arm_sh0
+        -1.6,  # arm_sh1
+        1.4,   # arm_el0
+        0.0,   # arm_el1
+        1.05,  # arm_wr0
+        0.0,  # arm_wr1
+        -0.9,  # arm_f1x
     ]
     joint_angle_ref = {ARM_JOINT_NAMES_IN_ORDER[i]: joint_angle_val[i] for i in range(len(ARM_JOINT_NAMES_IN_ORDER))}
-    
-    
-    joint_angle_ref["fl_hx"] = +0.017192 + 0.12
-    joint_angle_ref["fr_hx"] = +0.010593 - 0.12
-    joint_angle_ref["hl_hx"] = +0.012298 +0.12
-    joint_angle_ref["hr_hx"] = +0.011882 - 0.12
-
-    joint_angle_ref["fl_hy"] = +0.193184 + 0.5
-    joint_angle_ref["fr_hy"] = +0.191340 + 0.5
-    joint_angle_ref["hl_hy"] = +0.190885 + 0.5
-    joint_angle_ref["hr_hy"] = +0.191736 + 0.5
-
-    joint_angle_ref["fl_kn"] = -0.437494 - 1.0
-    joint_angle_ref["fr_kn"] = -0.429058 - 1.0
-    joint_angle_ref["hl_kn"] = -0.437132 - 1.0
-    joint_angle_ref["hr_kn"] = -0.429248 - 1.0
-
     return [target_obj_cfg, joint_angle_ref, obj_pos, obj_rot]
 
 OBJECT_TELEOPERATION_INFO = create_target_obj_teleoperation_cfg(0, 0)
